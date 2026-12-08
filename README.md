@@ -2,7 +2,7 @@
 
 A multi-tenant service that delivers events to customers' HTTP endpoints **reliably**: asynchronously, with signed payloads, exponential-backoff retries, a dead-letter state, idempotent ingestion, per-tenant rate limiting and full delivery logs. It is a small version of what Stripe, Razorpay or Shopify run internally to send webhooks.
 
-**Stack:** Python 3.12 · FastAPI · PostgreSQL · SQLAlchemy 2 · Alembic · Redis · Celery · Docker · GitHub Actions · AWS ECS Fargate · Prometheus · Grafana · Pytest · Locust
+**Stack:** Python 3.12 · FastAPI · PostgreSQL · SQLAlchemy 2 · Alembic · Redis · Celery · Docker · GitHub Actions · Prometheus · Grafana · Pytest · Locust
 
 ## The problem
 
@@ -153,10 +153,6 @@ celery -A app.worker.celery_app:celery_app beat -l info
 
 All via environment variables (see `app/config.py`): `DATABASE_URL`, `REDIS_URL`, `ADMIN_TOKEN`, `MAX_ATTEMPTS` (8), `BACKOFF_BASE_SECONDS` (5), `BACKOFF_CAP_SECONDS` (3600), `DELIVERY_TIMEOUT_SECONDS` (10), `RATE_LIMIT_CAPACITY` (100), `RATE_LIMIT_REFILL_PER_SECOND` (50), `AUTO_DISABLE_THRESHOLD` (20), `ALLOW_PRIVATE_TARGETS` (false; enable only for local demos).
 
-## Deploying to AWS
-
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): ECR, ECS Fargate (api behind an ALB, worker, beat), RDS Postgres, ElastiCache Redis, GitHub OIDC deploy workflow.
-
 ## Project layout
 
 ```
@@ -166,7 +162,6 @@ receiver/       demo customer endpoint (verifies signatures, dedupes)
 scripts/        demo.py
 loadtest/       Locust file + SQL for delivery latency / success rate
 monitoring/     Prometheus config + provisioned Grafana dashboard
-deploy/ecs/     Fargate task definition templates
 tests/          pytest suite
 ```
 
