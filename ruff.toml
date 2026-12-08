@@ -1,0 +1,10 @@
+line-length = 110
+target-version = "py312"
+extend-exclude = ["alembic/versions"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI's Depends() in defaults is idiomatic
+
+[lint.per-file-ignores]
+"tests/*" = ["E501"]

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+*.db
+celerybeat-schedule*
+docs/RESUME.md
