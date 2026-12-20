@@ -1,8 +1,35 @@
 # Webhook Delivery Platform
 
+[![CI](https://github.com/Akashsanthosh00/webhook-delivery-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Akashsanthosh00/webhook-delivery-platform/actions/workflows/ci.yml)
+
 A multi-tenant service that delivers events to customers' HTTP endpoints **reliably**: asynchronously, with signed payloads, exponential-backoff retries, a dead-letter state, idempotent ingestion, per-tenant rate limiting and full delivery logs. It is a small version of what Stripe, Razorpay or Shopify run internally to send webhooks.
 
 **Stack:** Python 3.12 · FastAPI · PostgreSQL · SQLAlchemy 2 · Alembic · Redis · Celery · Docker · GitHub Actions · Prometheus · Grafana · Pytest · Locust
+
+## Live demo
+
+**https://webhook-delivery-platform-m2r6.onrender.com/docs** (Swagger UI)
+
+It runs on Render's free tier, so:
+
+- The first request after a quiet period can take about a minute while the service wakes up.
+- The demo database is temporary and may be reset.
+- Creating tenants needs an admin token that only I hold, so the demo uses a shared demo tenant. Anyone may use the key below. Please don't send anything private, because other visitors can see the demo data.
+
+**Demo API key:** `whk_WGJKA5C8qifFLlsWn8JO3580BFR3S_6fOoXU1-1werw`
+
+You can also run the whole stack locally with two commands (see [Quick start](#quick-start-docker)).
+
+<!-- If you decide to publish a public demo key, add it here: "Demo API key: whk_..." -->
+
+**Try it with a key:**
+
+1. Open `/docs`, click **Authorize**, and paste the key into **TenantApiKey**.
+2. Get a free test receiver URL from [webhook.site](https://webhook.site), then call `POST /v1/endpoints` with `{"url": "https://webhook.site/<your-id>", "event_types": ["*"]}`.
+3. Call `POST /v1/events` with `{"type": "payment.succeeded", "payload": {"order_id": 1001, "amount": 499}}`.
+4. Call `GET /v1/deliveries`: the status should become `succeeded`, and webhook.site shows the signed request (`X-Webhook-Signature`, `X-Webhook-Id`).
+
+Endpoints that point to private addresses (such as `localhost`) are rejected on purpose by the SSRF guard.
 
 ## The problem
 
@@ -57,6 +84,7 @@ Three processes from one image: **api**, **worker** (Celery, thread pool) and **
 - Secrets are stored in plaintext in Postgres (they must be readable to sign). Production would use envelope encryption (KMS).
 - No dashboard UI; the API and Grafana are the interface. No multi-region support. Redirects are treated as failures and never followed.
 - Worker metrics rely on the Celery thread pool (single process). Using prefork would need Prometheus multiprocess mode.
+- The hosted demo is a free-tier setup, not a production deployment: it sleeps when idle, and its database is temporary. There is no autoscaling, backup or multi-instance setup.
 
 ## Quick start (Docker)
 
@@ -148,6 +176,22 @@ celery -A app.worker.celery_app:celery_app beat -l info
 - **Unit and API tests (pytest):** signing, SSRF guard, backoff bounds, idempotency (including a simulated race), rate limiting, tenant isolation, retry/dead/replay flow, leases, dispatcher selection, auto-disable. The HTTP layer is mocked with `httpx.MockTransport`.
 - **CI** also runs the Alembic migration against real Postgres and runs `alembic check` so models and migrations can't drift.
 - **Verified end to end** against real Postgres 16 and Redis 7 with the full stack running, including a chaos check (Redis wiped while workers were down) and a Locust run. See `loadtest/`.
+
+## Load test results
+
+Measured with Locust (`loadtest/`) on a laptop, with the API, worker, Postgres, Redis and Locust all running in Docker on the same machine. Treat these as local numbers, not production figures.
+
+| Setup | 10 simulated tenants, 60 seconds |
+|---|---|
+| Events accepted | 1,346, with 0 failed requests |
+| Throughput | about 23 events per second |
+| API latency | p95 280 ms |
+| Deliveries | 1,346 of 1,346 succeeded (100%) |
+| End-to-end delivery time (accepted to receiver 2xx) | p95 about 9 s |
+
+How to read it: the API stayed fast, and events arrived faster than a single worker sent them, so a short queue built up and then drained without losing anything. That is the most likely cause of the 9 s delivery time, and running more workers should shorten it. I have not measured that yet.
+
+With 20 simulated tenants the laptop ran out of CPU (Locust reported it), so that run measured the machine and is not used here. Steps to reproduce, and the SQL for delivery latency and success rate, are in [`loadtest/README.md`](loadtest/README.md).
 
 ## Configuration
 
