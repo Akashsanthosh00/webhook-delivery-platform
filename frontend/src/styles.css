@@ -1,0 +1,29 @@
+:root{color-scheme:light dark;--bg:#f3f6f8;--card:#fff;--ink:#14232e;--mute:#5b6b77;--line:#d5dee4;--accent:#1d5fa8;--ok:#1b7a4b;--wait:#96650a;--bad:#b3362c}
+@media (prefers-color-scheme:dark){:root{--bg:#111b23;--card:#192630;--ink:#e6eef3;--mute:#9aacb8;--line:#2d3e4b;--accent:#6fb0f0;--ok:#63cf98;--wait:#e3b354;--bad:#f08a80}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;max-width:1000px;padding:1rem;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header,nav,.inline{display:flex;gap:.5rem;align-items:center}
+header{justify-content:space-between;border-bottom:3px solid var(--accent)}
+h1{font-size:1.3rem}h2{font-size:1.05rem;margin:0}
+form{display:grid;gap:.7rem;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;margin:1rem 0;max-width:32rem}
+label{display:grid;gap:.2rem;color:var(--mute)}
+.inline{margin:.8rem 0}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:.45rem .6rem}
+textarea{font-family:ui-monospace,monospace}
+button{cursor:pointer;border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+.quiet{border-color:var(--line);color:var(--mute)}
+nav{margin-top:1rem}
+nav button[aria-current]{background:var(--accent);color:var(--card)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+td{overflow-wrap:anywhere}
+td button{margin:0 .25rem .25rem 0;padding:.15rem .5rem}
+.succeeded,.active{color:var(--ok)}.pending,.retrying{color:var(--wait)}.dead,.disabled{color:var(--bad)}
+#msg{padding:.6rem .8rem;border:1px solid var(--accent);border-radius:6px;background:var(--card);overflow-wrap:anywhere}
+#msg.error{border-color:var(--bad);color:var(--bad)}
+ol{list-style:none;padding:0;margin-left:.4rem;border-left:2px solid var(--line)}
+li{padding:0 0 .8rem 1rem;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;margin:.2rem 0;color:var(--mute)}

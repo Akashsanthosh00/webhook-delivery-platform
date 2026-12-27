@@ -9,3 +9,8 @@ htmlcov/
 *.db
 celerybeat-schedule*
 docs/RESUME.md
+**/node_modules
+**/dist
+**/__pycache__
+**/.env
+**/.venv

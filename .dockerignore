@@ -15,3 +15,10 @@ tests
 loadtest
 monitoring
 deploy
+**/node_modules
+**/dist
+**/__pycache__
+**/.env
+**/.venv
+backend/tests
+backend/loadtest
